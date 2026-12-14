@@ -1,0 +1,27 @@
+# Builds the iOS app (free BLE version) on a GitHub Intel macOS runner.
+# Result: MasterAccount-iPhone.ipa (unsigned) in the run's Artifacts.
+# Install it on an iPhone with Sideloadly (signs with your Apple ID).
+name: iOS build (Intel)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - name: Pack IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr MasterAccount-iPhone.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MasterAccount-iPhone
+          path: MasterAccount-iPhone.ipa
